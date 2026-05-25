@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>할 일 목록</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1a1a18;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.25rem;
+    }
+
+    #newTask {
+      flex: 1;
+      height: 48px;
+      padding: 0 14px;
+      font-size: 15px;
+      border: 1px solid #d3d1c7;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #1a1a18;
+      outline: none;
+      font-family: inherit;
+    }
+
+    #newTask:focus {
+      border-color: #7f77dd;
+      box-shadow: 0 0 0 3px rgba(127, 119, 221, 0.15);
+    }
+
+    #addBtn {
+      height: 48px;
+      padding: 0 20px;
+      font-size: 15px;
+      font-weight: 500;
+      background: #534ab7;
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: background 0.12s;
+    }
+
+    #addBtn:hover { background: #3c3489; }
+    #addBtn:active { transform: scale(0.97); }
+
+    .empty {
+      text-align: center;
+      padding: 3rem 0;
+      color: #888780;
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty svg { opacity: 0.35; }
+
+    ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .todo-item {
+      background: #ffffff;
+      border: 1px solid #e8e6df;
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: border-color 0.12s;
+    }
+
+    .todo-item:hover { border-color: #d3d1c7; }
+    .todo-item.done { opacity: 0.55; }
+    .todo-item.done .todo-text { text-decoration: line-through; color: #888780; }
+
+    .check-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid #d3d1c7;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.12s, border-color 0.12s;
+      padding: 0;
+    }
+
+    .check-btn svg { display: none; }
+    .todo-item.done .check-btn { background: #1d9e75; border-color: #1d9e75; }
+    .todo-item.done .check-btn svg { display: block; }
+
+    .todo-text {
+      flex: 1;
+      font-size: 15px;
+      color: #1a1a18;
+      word-break: break-word;
+    }
+
+    .del-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #b4b2a9;
+      flex-shrink: 0;
+      transition: background 0.12s, color 0.12s;
+      padding: 0;
+    }
+
+    .del-btn:hover { background: #fcebeb; color: #a32d2d; }
+
+    .footer {
+      margin-top: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 28px;
+    }
+
+    .count { font-size: 13px; color: #888780; }
+
+    #clearDone {
+      font-size: 13px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #a32d2d;
+      padding: 4px 0;
+      font-family: inherit;
+      display: none;
+    }
+
+    #clearDone:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#888780" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 3v4M15 3v4"/><path d="M9 15l2 2 4-4"/></svg>
+      할 일 목록
+    </h1>
+
+    <div class="input-row">
+      <input type="text" id="newTask" placeholder="새 할 일 입력..." maxlength="80" />
+      <button id="addBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        추가
+      </button>
+    </div>
+
+    <ul id="todoList"></ul>
+
+    <div id="emptyState" class="empty">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 3v4M15 3v4"/></svg>
+      <span>할 일이 없습니다<br>위에서 추가해보세요!</span>
+    </div>
+
+    <div class="footer">
+      <span class="count" id="countText"></span>
+      <button id="clearDone">완료 항목 삭제</button>
+    </div>
+  </div>
+
+  <script>
+    var tasks = [];
+
+    function render() {
+      var list = document.getElementById('todoList');
+      var empty = document.getElementById('emptyState');
+      var countText = document.getElementById('countText');
+      var clearBtn = document.getElementById('clearDone');
+
+      list.innerHTML = '';
+
+      if (tasks.length === 0) {
+        empty.style.display = 'flex';
+        countText.textContent = '';
+        clearBtn.style.display = 'none';
+        return;
+      }
+
+      empty.style.display = 'none';
+
+      for (var i = 0; i < tasks.length; i++) {
+        (function(idx) {
+          var t = tasks[idx];
+          var li = document.createElement('li');
+          li.className = 'todo-item' + (t.done ? ' done' : '');
+
+          var check = document.createElement('button');
+          check.className = 'check-btn';
+          check.setAttribute('aria-label', t.done ? '완료 취소' : '완료 표시');
+          check.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+          check.onclick = function() {
+            tasks[idx].done = !tasks[idx].done;
+            render();
+          };
+
+          var span = document.createElement('span');
+          span.className = 'todo-text';
+          span.textContent = t.text;
+
+          var del = document.createElement('button');
+          del.className = 'del-btn';
+          del.setAttribute('aria-label', '삭제');
+          del.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>';
+          del.onclick = function() {
+            tasks.splice(idx, 1);
+            render();
+          };
+
+          li.appendChild(check);
+          li.appendChild(span);
+          li.appendChild(del);
+          list.appendChild(li);
+        })(i);
+      }
+
+      var done = tasks.filter(function(t) { return t.done; }).length;
+      countText.textContent = '전체 ' + tasks.length + '개 · 완료 ' + done + '개';
+      clearBtn.style.display = done > 0 ? 'block' : 'none';
+    }
+
+    function addTask() {
+      var input = document.getElementById('newTask');
+      var text = input.value.trim();
+      if (!text) { input.focus(); return; }
+      tasks.push({ text: text, done: false });
+      input.value = '';
+      input.focus();
+      render();
+    }
+
+    document.getElementById('addBtn').addEventListener('click', addTask);
+    document.getElementById('newTask').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') addTask();
+    });
+    document.getElementById('clearDone').addEventListener('click', function() {
+      tasks = tasks.filter(function(t) { return !t.done; });
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
